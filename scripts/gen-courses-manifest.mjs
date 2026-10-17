@@ -21,6 +21,24 @@ const SUBJECT_IDS = [
 
 const COURSES_DIR = 'public/courses';
 
+// "الوحدة الأولى" إلى "الوحدة العاشرة" — ترتيب رقمي بدل الأبجدي (وإلا "الثالثة" تسبق "الثانية" هجائيًا)
+const UNIT_ORDINALS = {
+  الأولى: 1,
+  الثانية: 2,
+  الثالثة: 3,
+  الرابعة: 4,
+  الخامسة: 5,
+  السادسة: 6,
+  السابعة: 7,
+  الثامنة: 8,
+  التاسعة: 9,
+  العاشرة: 10,
+};
+function unitRank(name) {
+  const m = name.match(/^الوحدة (.+)$/);
+  return m ? (UNIT_ORDINALS[m[1]] ?? null) : null;
+}
+
 function listFiles(folderName) {
   let entries;
   try {
@@ -40,7 +58,14 @@ function listFiles(folderName) {
         .trim();
       return { name, file: e.name, ext, sizeKB };
     })
-    .sort((a, b) => a.file.localeCompare(b.file, 'ar', { numeric: true }));
+    .sort((a, b) => {
+      const ra = unitRank(a.name);
+      const rb = unitRank(b.name);
+      if (ra !== null && rb !== null) return ra - rb;
+      if (ra !== null) return -1;
+      if (rb !== null) return 1;
+      return a.file.localeCompare(b.file, 'ar', { numeric: true });
+    });
 }
 
 const manifest = {};
