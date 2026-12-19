@@ -11,5 +11,3 @@ export const SUBJECTS = [
 ] as const;
 
 export type Subject = (typeof SUBJECTS)[number];
-
-export const SECTION_SLUG = __SECTION_SLUG__;

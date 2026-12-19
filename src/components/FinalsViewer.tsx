@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CalendarLinks } from './CalendarLinks';
 import { CloseIcon } from './Icons';
 
 /** ملف الجدول الرسمي داخل public/finals/ */
@@ -41,6 +42,7 @@ export function FinalsViewer({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       <p className="muted small viewer-hint">اضغط على الصورة للتكبير</p>
+      <CalendarLinks file="all" label="أضف كل الاختبارات للتقويم (تنبيه قبل ساعة)" />
     </dialog>
   );
 }

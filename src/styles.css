@@ -345,10 +345,9 @@ main {
 
 .course-file {
   display: flex;
-  align-items: center;
-  gap: 2px;
+  flex-direction: column;
   min-width: 0;
-  padding: 0 0 0 6px;
+  padding: 0;
   background: var(--card);
   border-radius: 12px;
   box-shadow: var(--shadow);
@@ -397,6 +396,102 @@ main {
   font-size: 11px;
   color: var(--muted);
 }
+.course-file-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 4px 6px;
+  border-top: 1px solid var(--line);
+}
+.course-file-bar .course-file-meta {
+  flex: 1;
+}
+.review-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #d9cfba;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease;
+}
+.review-toggle:active {
+  transform: scale(0.92);
+}
+.review-toggle svg {
+  opacity: 0.25;
+}
+.review-toggle[aria-pressed='true'] {
+  background: #dcefe2;
+  border-color: #9cc9ac;
+  color: #14532d;
+}
+.review-toggle[aria-pressed='true'] svg {
+  opacity: 1;
+}
+.course-file.reviewed {
+  background: #f4faf5;
+}
+.review-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.review-progress progress {
+  flex: 1;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #ede4d2;
+  appearance: none;
+}
+.review-progress progress::-webkit-progress-bar {
+  background: #ede4d2;
+}
+.review-progress progress::-webkit-progress-value {
+  background: var(--primary);
+  transition: inline-size 0.3s ease;
+}
+.review-progress progress::-moz-progress-bar {
+  background: var(--primary);
+}
+.reviewed-count {
+  color: #14532d;
+  font-weight: 700;
+}
+.calendar-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.calendar-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #d9cfba;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .icon-action {
   flex-shrink: 0;
   width: 40px;

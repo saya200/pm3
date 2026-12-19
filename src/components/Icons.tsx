@@ -68,3 +68,4 @@ export const CalendarIcon = ({ size = 16, className }: P) =>
     </>,
   );
 export const CloseIcon = ({ size = 16, className }: P) => svg(size, className, <path d="M6 6l12 12M18 6 6 18" />);
+export const CheckIcon = ({ size = 16, className }: P) => svg(size, className, <path d="m5 12.5 4.5 4.5L19 7.5" />);

@@ -3,10 +3,12 @@ import { SUBJECTS, type Subject } from '../constants';
 import type { CourseFile } from '../data/courses';
 import { COURSE_FILES } from '../data/courses.generated';
 import { useNow } from '../hooks/useNow';
+import { reviewKey, useReviewed } from '../hooks/useReviewed';
 import { plural } from '../lib/arabic';
 import { examStatus, sortByExam } from '../lib/exam';
 import { matches } from '../lib/search';
 import { BulkActions } from './BulkActions';
+import { CalendarLinks } from './CalendarLinks';
 import { CourseFileRow } from './CourseFileRow';
 import { BackIcon, ChevronDown, SearchIcon } from './Icons';
 
@@ -14,6 +16,11 @@ const FILES_PLURAL = { one: 'ملف واحد', two: 'ملفان', few: 'ملفا
 const RESULTS_PLURAL = { one: 'نتيجة واحدة', two: 'نتيجتان', few: 'نتائج', many: 'نتيجة' };
 
 const filesOf = (id: string): CourseFile[] => COURSE_FILES[id] ?? [];
+
+function useReviewedCount() {
+  const reviewed = useReviewed();
+  return (id: string) => filesOf(id).filter((f) => reviewed.has(reviewKey(id, f.file))).length;
+}
 
 function ExamChip({ exam, now }: { exam: string | null; now: number }) {
   if (!exam) return null;
@@ -35,6 +42,8 @@ function SubjectView({ subject, now }: { subject: Subject; now: number }) {
   const files = filesOf(subject.id);
   const main = files.filter((f) => !f.extra);
   const extra = files.filter((f) => f.extra);
+  const done = useReviewedCount()(subject.id);
+  const upcoming = subject.exam && examStatus(subject.exam, now).tone !== 'done';
 
   return (
     <section aria-labelledby="subject-title">
@@ -49,6 +58,21 @@ function SubjectView({ subject, now }: { subject: Subject; now: number }) {
           {files.length > 0 && <span>{plural(files.length, FILES_PLURAL)}</span>}
         </div>
       </div>
+      {upcoming && (
+        <CalendarLinks
+          file={subject.id}
+          label="أضف الاختبار للتقويم"
+          exam={{ id: subject.id, name: subject.name, exam: subject.exam }}
+        />
+      )}
+      {files.length > 0 && (
+        <div className="review-progress">
+          <span>
+            راجعت {done} من {files.length}
+          </span>
+          <progress max={files.length} value={done} aria-label="تقدم المراجعة" />
+        </div>
+      )}
       {files.length === 0 && <p className="muted small">لا يوجد محتوى بعد لهذه المادة.</p>}
       {files.length > 1 && <BulkActions key={subject.id} subject={subject} files={files} />}
       <FileList subjectId={subject.id} files={main} />
@@ -89,6 +113,7 @@ export function CoursesPanel({ subjectId }: { subjectId?: string }) {
   const [query, setQuery] = useState('');
   const now = useNow();
   const subject = SUBJECTS.find((s) => s.id === subjectId);
+  const reviewedCount = useReviewedCount();
 
   if (subject) return <SubjectView subject={subject} now={now} />;
 
@@ -117,6 +142,11 @@ export function CoursesPanel({ subjectId }: { subjectId?: string }) {
                   <span>
                     {filesOf(s.id).length > 0 ? plural(filesOf(s.id).length, FILES_PLURAL) : 'لا يوجد محتوى بعد'}
                   </span>
+                  {reviewedCount(s.id) > 0 && (
+                    <span className="reviewed-count">
+                      راجعت {reviewedCount(s.id)} من {filesOf(s.id).length}
+                    </span>
+                  )}
                 </span>
                 <ChevronDown size={16} className="go" />
               </a>

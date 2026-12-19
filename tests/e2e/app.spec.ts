@@ -120,3 +120,33 @@ test('مشاركة الكل على جهاز لا يقبل الملفات: يشا
   await page.getByRole('button', { name: 'مشاركة الكل' }).click();
   expect(await page.evaluate(() => (window as unknown as { url: string }).url)).toContain('#courses/quality');
 });
+
+test('«راجعته» يبقى بعد إعادة التحميل ويظهر في العدّاد', async ({ page }) => {
+  await page.goto('./#courses/finance');
+  const toggle = page.getByRole('button', { name: 'راجعته: الأسبوع الثاني' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(page.getByText('راجعت 1 من 11')).toBeVisible();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'كل المواد' }).click();
+  await expect(page.locator('.course-subject', { hasText: 'تمويل المشاريع' })).toContainText('راجعت 1 من 11');
+});
+
+test('التقويم: ملف لكل الاختبارات وملف لكل مادة، وزر يختفي بعد الاختبار', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-21T12:00:00+03:00'));
+  await page.goto('./#courses/finance');
+  const href = await page.getByRole('link', { name: 'أضف الاختبار للتقويم' }).getAttribute('href');
+  const one = await page.request.get(new URL(href!, page.url()).toString());
+  expect(one.headers()['content-type']).toContain('text/calendar');
+  expect((await one.text()).match(/BEGIN:VEVENT/g)).toHaveLength(1);
+
+  await page.goto('./#finals');
+  const all = page.getByRole('link', { name: /أضف كل الاختبارات/ });
+  const res = await page.request.get(new URL((await all.getAttribute('href'))!, page.url()).toString());
+  expect((await res.text()).match(/BEGIN:VEVENT/g)).toHaveLength(7);
+
+  await page.goto('./#courses/feasibility');
+  await expect(page.getByRole('heading', { name: 'الجدوى الاقتصادية للمشاريع' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'أضف الاختبار للتقويم' })).toHaveCount(0);
+});

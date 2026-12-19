@@ -3,6 +3,8 @@ import { plural } from '../../src/lib/arabic';
 import { formatFileSize } from '../../src/data/files';
 import { examStatus, sortByExam } from '../../src/lib/exam';
 import { matches } from '../../src/lib/search';
+import { buildIcs } from '../../src/lib/ics';
+import { SUBJECTS } from '../../src/constants';
 import { ordinalOf } from '../../src/lib/ordinal';
 import { COURSE_FILES } from '../../src/data/courses.generated';
 
@@ -60,5 +62,18 @@ describe('ordinalOf', () => {
       .flat()
       .filter((f) => !f.extra && ordinalOf(f.name) === null);
     expect(unnumbered.map((f) => f.name)).toEqual(['المحاضرة الأخيرة']);
+  });
+});
+
+describe('buildIcs', () => {
+  const ics = buildIcs(SUBJECTS.map((s) => ({ ...s })));
+  it('سبعة أحداث بتوقيت UTC وتنبيه قبل ساعة', () => {
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(7);
+    expect(ics.match(/TRIGGER:-PT1H/g)).toHaveLength(7);
+    expect(ics).toContain('DTSTART:20261220T150000Z\r\nDTEND:20261220T154500Z');
+  });
+  it('لا سطر يتجاوز 75 بايتًا، والنص العربي سليم بعد الطي', () => {
+    for (const line of ics.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+    expect(ics.replaceAll('\r\n ', '')).toContain('SUMMARY:اختبار الإدارة الإلكترونية للمشاريع');
   });
 });
