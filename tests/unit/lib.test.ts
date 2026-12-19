@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { plural } from '../../src/lib/arabic';
 import { formatFileSize } from '../../src/data/files';
+import { examStatus, sortByExam } from '../../src/lib/exam';
+import { matches } from '../../src/lib/search';
 
 describe('plural', () => {
   const FORMS = { one: 'ملف واحد', two: 'ملفان', few: 'ملفات', many: 'ملفًا' };
@@ -16,5 +18,30 @@ describe('formatFileSize', () => {
   it('كيلوبايت تحت 1024، وإلا ميجابايت بمنزلة عشرية', () => {
     expect(formatFileSize(850)).toBe('850 كيلوبايت');
     expect(formatFileSize(10153)).toBe('9.9 ميجابايت');
+  });
+});
+
+describe('examStatus', () => {
+  const exam = '2026-12-20T18:00:00+03:00';
+  const at = (s: string) => examStatus(exam, Date.parse(s));
+  it('يحسب الأيام بتقويم الرياض', () => {
+    expect(at('2026-12-19T23:59:00+03:00').tone).toBe('soon');
+    expect(at('2026-12-20T00:01:00+03:00').tone).toBe('now');
+    expect(at('2026-12-20T18:44:00+03:00').tone).toBe('now');
+    expect(at('2026-12-20T18:45:00+03:00').tone).toBe('done');
+    expect(at('2026-12-18T10:00:00+03:00').label).toBe('اختبارها بعد يومين');
+  });
+  it('الأقرب أولًا، ثم المنتهية، ثم بلا اختبار', () => {
+    const list = [{ exam: null }, { exam }, { exam: '2026-12-28T18:00:00+03:00' }, { exam: '2026-12-22T18:00:00+03:00' }];
+    const sorted = sortByExam(list, Date.parse('2026-12-21T00:00:00+03:00'));
+    expect(sorted.map((s) => s.exam?.slice(8, 10) ?? null)).toEqual(['22', '28', '20', null]);
+  });
+});
+
+describe('matches', () => {
+  it('يتجاهل الهمزات والتاء المربوطة و«ال» التعريف', () => {
+    expect(matches('المحاضرة الأولى — إدارة المخاطر', 'محاضره اولي ادارة')).toBe(true);
+    expect(matches('الأمن السيبراني', 'السيبرانى')).toBe(true);
+    expect(matches('تمويل المشاريع', 'جدوى')).toBe(false);
   });
 });

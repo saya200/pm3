@@ -1,11 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CoursesPanel } from './components/CoursesPanel';
 import { FinalsPanel } from './components/FinalsPanel';
 
-type Tab = 'finals' | 'courses';
+/** المسار من العنوان: #finals | #courses | #courses/<المادة> — يدعم زر الرجوع ومشاركة رابط مادة */
+function useRoute() {
+  const [hash, setHash] = useState(() => location.hash);
+  useEffect(() => {
+    const onChange = () => {
+      setHash(location.hash);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  const [tab, subjectId] = hash.slice(1).split('/');
+  return { tab: tab === 'courses' ? 'courses' : 'finals', subjectId };
+}
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('finals');
+  const { tab, subjectId } = useRoute();
 
   return (
     <div className="app">
@@ -26,7 +39,7 @@ export default function App() {
           role="tab"
           aria-selected={tab === 'finals'}
           className={tab === 'finals' ? 'on' : ''}
-          onClick={() => setTab('finals')}
+          onClick={() => (location.hash = 'finals')}
         >
           الجدول النهائي
         </button>
@@ -34,13 +47,13 @@ export default function App() {
           role="tab"
           aria-selected={tab === 'courses'}
           className={tab === 'courses' ? 'on' : ''}
-          onClick={() => setTab('courses')}
+          onClick={() => (location.hash = 'courses')}
         >
           المواد العلمية
         </button>
       </nav>
 
-      <main>{tab === 'finals' ? <FinalsPanel /> : <CoursesPanel />}</main>
+      <main>{tab === 'finals' ? <FinalsPanel /> : <CoursesPanel subjectId={subjectId} />}</main>
     </div>
   );
 }

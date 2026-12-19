@@ -32,15 +32,11 @@ npm run dev     # http://127.0.0.1:5173/s/dev-section-local/
 
 ### المواد العلمية (`public/courses/<اسم المادة>/`)
 ```bash
-# ضع الملفات داخل public/courses/<اسم المادة بالضبط كما في src/constants.ts>/
-npm run courses:manifest   # يعيد بناء src/data/courses.generated.ts
-git add public/courses src/data/courses.generated.ts
-git commit -m "تحديث محتوى <المادة>"
-git push
+# 1) أضف سطر الملف في src/data/catalog.json (بترتيب ظهوره): name, topic, src
+node scripts/import-courses.mjs "<مجلد المواد المحلي>"   # ينظف الـ Metadata وينسخ
+npm run courses:manifest                                  # يعيد بناء src/data/courses.generated.ts
 ```
-كل المواد الثمان تظهر دائمًا، حتى بلا محتوى (إشارة "لا يوجد محتوى بعد")، حتى يعرف الطالب أن المادة مُدرجة ولم تُنسَ.
-
-**تسمية الملفات:** استخدم صيغة ترتيبية مثل "الوحدة الأولى" أو "المحاضرة الأولى" أو "الأسبوع الأول" (كل مادة بمفرداتها الخاصة). المولّد (`scripts/gen-courses-manifest.mjs`) يتعرّف تلقائيًا على "الوحدة/المحاضرة/الأسبوع + ترتيب" ويرتّبها رقميًا (الأولى→العاشرة) بدل الترتيب الأبجدي.
+كل المواد الثمان تظهر دائمًا، حتى بلا محتوى. مواعيد الاختبارات (ترتيب المواد وشاراتها) في `src/constants.ts`.
 
 ### الجدول النهائي (`public/finals/`)
 ملف واحد فقط. لإضافته أو تحديثه:
@@ -56,7 +52,7 @@ git push
 ## الاختبارات
 ```bash
 npm run lint && npm run typecheck
-npm test              # اختبارات الوحدة (صيغ العربية، حجم الملفات)
+npm test              # اختبارات الوحدة (صيغ العربية، مواعيد الاختبارات، البحث)
 npm run test:e2e      # تبويبان يعملان، كل المواد تظهر، أزرار فتح/مشاركة/تحميل صحيحة
 ```
 
@@ -68,6 +64,7 @@ src/
   components/FinalsPanel.tsx  تبويب الجدول النهائي
   components/FileActionRow.tsx زر فتح/مشاركة/تحميل المشترك
   data/courses.ts              مسارات ملفات المواد
+  data/catalog.json            فهرس الملفات: الترتيب والعناوين ومصدر كل ملف
   data/courses.generated.ts    قائمة الملفات (مولّدة تلقائيًا)
   data/files.ts                مشاركة/حجم الملف (عام، يُستخدم من المواد والجدول)
 public/courses/                ملفات المحاضرات (PDF/PPTX) لكل مادة

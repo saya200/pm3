@@ -47,3 +47,14 @@ export const DownloadIcon = ({ size = 15, className }: P) =>
       <path d="M5 21h14" />
     </>,
   );
+export const SearchIcon = ({ size = 16, className }: P) =>
+  svg(
+    size,
+    className,
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>,
+  );
+/** سهم الرجوع في الاتجاه العربي (يشير لليمين) */
+export const BackIcon = ({ size = 16, className }: P) => svg(size, className, <path d="M5 12h14M13 6l6 6-6 6" />);

@@ -36,28 +36,24 @@ export function FinalsPanel() {
   return (
     <div className="courses-panel">
       <p className="muted small courses-intro">جدول الاختبارات النهائية الرسمي — بصيغته الأصلية كما وصل.</p>
-      <div className="course-files" style={{ padding: 0 }}>
-        <ul>
-          <li className="course-file">
-            <div className="course-file-info">
-              <FileDownIcon className="course-file-icon" />
-              <span className="course-file-name">{FINALS_FILE.name}</span>
-              <span className="course-file-meta">
-                {FINALS_FILE.ext.toUpperCase()} · {formatFileSize(FINALS_FILE.sizeKB)}
-              </span>
-            </div>
-            <FileActionRow
-              href={href}
-              file={FINALS_FILE.file}
-              name={FINALS_FILE.name}
-              onShare={() =>
-                void shareFile(href, FINALS_FILE.file, FINALS_FILE.ext, FINALS_FILE.name, (text, kind) =>
-                  toast({ text, kind: kind ?? 'info' }),
-                )
-              }
-            />
-          </li>
-        </ul>
+      <div className="finals-file">
+        <div className="finals-file-info">
+          <FileDownIcon />
+          <span>{FINALS_FILE.name}</span>
+          <span className="course-file-meta">
+            {FINALS_FILE.ext.toUpperCase()} · {formatFileSize(FINALS_FILE.sizeKB)}
+          </span>
+        </div>
+        <FileActionRow
+          href={href}
+          file={FINALS_FILE.file}
+          name={FINALS_FILE.name}
+          onShare={() =>
+            void shareFile(href, FINALS_FILE.file, FINALS_FILE.ext, FINALS_FILE.name, (text, kind) =>
+              toast({ text, kind: kind ?? 'info' }),
+            )
+          }
+        />
       </div>
     </div>
   );

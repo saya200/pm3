@@ -2,12 +2,16 @@ import { SUBJECTS } from '../constants';
 import { shareFile } from './files';
 
 export interface CourseFile {
-  /** اسم العرض (بدون الامتداد، مسافات مكررة مُزالة) */
+  /** اسم العرض بصيغة المادة: «الوحدة الرابعة»، «المحاضرة الأولى»… */
   name: string;
+  /** عنوان الموضوع (من الملف نفسه) */
+  topic: string;
   /** اسم الملف الفعلي داخل public/courses/<المادة>/ */
   file: string;
   ext: 'pdf' | 'pptx';
   sizeKB: number;
+  /** ملحق أو موضوع خارج التسلسل */
+  extra?: boolean;
 }
 
 export { formatFileSize } from './files';
@@ -24,5 +28,5 @@ export function shareCourseFile(
   f: CourseFile,
   notify: (text: string, kind?: 'success' | 'error') => void,
 ): Promise<void> {
-  return shareFile(courseFileHref(subjectId, f.file), f.file, f.ext, f.name, notify);
+  return shareFile(courseFileHref(subjectId, f.file), f.file, f.ext, `${f.name} — ${f.topic}`, notify);
 }
