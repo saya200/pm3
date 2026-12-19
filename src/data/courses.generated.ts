@@ -566,6 +566,5 @@ export const COURSE_FILES: Record<string, CourseFile[]> = {
       "sizeKB": 2502,
       "extra": true
     }
-  ],
-  "capstone": []
+  ]
 };

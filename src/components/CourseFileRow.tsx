@@ -1,4 +1,5 @@
 import { courseFileHref, formatFileSize, shareCourseFile, type CourseFile } from '../data/courses';
+import { ordinalOf } from '../lib/ordinal';
 import { DownloadIcon, ShareIcon } from './Icons';
 import { useToast } from './Toasts';
 
@@ -6,6 +7,8 @@ import { useToast } from './Toasts';
 export function CourseFileRow({ subjectId, f }: { subjectId: string; f: CourseFile }) {
   const toast = useToast();
   const href = courseFileHref(subjectId, f.file);
+
+  const num = ordinalOf(f.name);
 
   return (
     <li className="course-file">
@@ -16,6 +19,9 @@ export function CourseFileRow({ subjectId, f }: { subjectId: string; f: CourseFi
         rel="noopener noreferrer"
         aria-label={`فتح ${f.name}: ${f.topic} في تبويب جديد`}
       >
+        <span className="course-file-num" aria-hidden="true">
+          {num ?? (f.extra ? '+' : '★')}
+        </span>
         <span className="course-file-name">{f.name}</span>
         <span className="course-file-topic">{f.topic}</span>
         <span className="course-file-meta">

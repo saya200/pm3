@@ -7,5 +7,4 @@ export const SUBJECT_NAMES = {
   quality: 'إدارة الجودة في المشاريع',
   risk: 'إدارة المخاطر في المشاريع',
   cost: 'محاسبة التكاليف',
-  capstone: 'مشروع تطبيقي',
 };

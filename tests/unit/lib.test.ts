@@ -3,6 +3,8 @@ import { plural } from '../../src/lib/arabic';
 import { formatFileSize } from '../../src/data/files';
 import { examStatus, sortByExam } from '../../src/lib/exam';
 import { matches } from '../../src/lib/search';
+import { ordinalOf } from '../../src/lib/ordinal';
+import { COURSE_FILES } from '../../src/data/courses.generated';
 
 describe('plural', () => {
   const FORMS = { one: 'ملف واحد', two: 'ملفان', few: 'ملفات', many: 'ملفًا' };
@@ -43,5 +45,20 @@ describe('matches', () => {
     expect(matches('المحاضرة الأولى — إدارة المخاطر', 'محاضره اولي ادارة')).toBe(true);
     expect(matches('الأمن السيبراني', 'السيبرانى')).toBe(true);
     expect(matches('تمويل المشاريع', 'جدوى')).toBe(false);
+  });
+});
+
+describe('ordinalOf', () => {
+  it('كل ملفات الفهرس المرقمة تعطي رقمها', () => {
+    expect(ordinalOf('الوحدة الأولى')).toBe('1');
+    expect(ordinalOf('المحاضرة الثانية عشرة')).toBe('12');
+    expect(ordinalOf('المحاضرة الحادية عشرة')).toBe('11');
+    expect(ordinalOf('الأسبوعان العاشر والحادي عشر')).toBe('10–11');
+    expect(ordinalOf('الأسبوعان الثاني عشر والثالث عشر')).toBe('12–13');
+    expect(ordinalOf('المحاضرة الأخيرة')).toBeNull();
+    const unnumbered = Object.values(COURSE_FILES)
+      .flat()
+      .filter((f) => !f.extra && ordinalOf(f.name) === null);
+    expect(unnumbered.map((f) => f.name)).toEqual(['المحاضرة الأخيرة']);
   });
 });

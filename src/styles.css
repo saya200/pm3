@@ -91,9 +91,28 @@ main {
 .top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.finals-button {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(30, 59, 46, 0.25);
 }
 
 .brand {
+  text-align: end;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -162,60 +181,7 @@ main {
   }
 }
 
-/* ───────── التبويبات الرئيسية ───────── */
-.main-tabs {
-  display: flex;
-  gap: 4px;
-  margin-top: 18px;
-  padding: 4px;
-  background: #ede4d2;
-  border-radius: 14px;
-}
-.main-tabs button {
-  flex: 1;
-  height: 46px;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.main-tabs button.on {
-  background: var(--primary);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(30, 59, 46, 0.25);
-}
-
-/* ───────── الحالة الفارغة ───────── */
-.empty {
-  background: #fff;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 36px 20px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-.empty-title {
-  font-weight: 700;
-  font-size: 16px;
-  color: var(--primary);
-}
-
-/* ───────── المواد العلمية / الجدول النهائي (بطاقة الملفات) ───────── */
-.courses-panel {
-  background: var(--card);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 18px 16px 6px;
-}
-.courses-intro {
-  margin: 0 0 14px;
-}
+/* ───────── المواد العلمية ───────── */
 .search {
   display: flex;
   align-items: center;
@@ -348,11 +314,32 @@ main {
 .course-file-open {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 10px 14px 10px 4px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 12px;
+  padding: 10px 10px 10px 4px;
   color: inherit;
   text-decoration: none;
+}
+.course-file-num {
+  grid-row: 1 / span 3;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 800;
+  direction: ltr;
+}
+.course-file-num:dir(ltr) {
+  white-space: nowrap;
+  letter-spacing: -0.5px;
 }
 .course-file-name {
   font-size: 12px;
@@ -406,31 +393,137 @@ main {
   font-size: 14px;
   font-weight: 500;
 }
-.course-file-actions {
-  display: flex;
-  gap: 6px;
+/* ───────── الانتقالات ───────── */
+.course-subject-name,
+.subject-title h2 {
+  width: fit-content; /* لينتقل اسم المادة من البطاقة إلى العنوان دون تمطيط */
 }
-.course-file-action {
-  text-decoration: none;
-  flex: 1;
+::view-transition-group(*) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(root) {
+  animation: 0.16s ease both fade-out;
+}
+::view-transition-new(root) {
+  animation: 0.36s cubic-bezier(0.22, 1, 0.36, 1) both fade-in;
+}
+/* العربية: التقدّم يدخل من اليسار، والرجوع من اليمين */
+html[data-nav='forward']::view-transition-new(root) {
+  animation-name: from-left;
+}
+html[data-nav='back']::view-transition-new(root) {
+  animation-name: from-right;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+}
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+
+/* استجابة اللمس */
+.course-subject,
+.course-file,
+.finals-button,
+.icon-action {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+.course-subject:active,
+.course-file:has(.course-file-open:active),
+.finals-button:active {
+  transform: scale(0.97);
+}
+.icon-action:active {
+  transform: scale(0.85);
+}
+@media (hover: hover) {
+  .course-subject:hover,
+  .course-file:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(41, 37, 36, 0.1);
+  }
+}
+
+.viewer[open] {
+  animation: viewer-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+}
+
+/* ───────── معاينة الجدول النهائي ───────── */
+.viewer {
+  width: min(960px, calc(100vw - 16px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+}
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.viewer::backdrop {
+  background: rgba(28, 25, 23, 0.65);
+}
+.viewer-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 36px;
-  min-width: 0;
-  border-radius: 10px;
-  background: #fff;
-  color: var(--text-2);
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
+  justify-content: space-between;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--line);
 }
-.course-file-action:hover {
-  background: #efe6d3;
+.viewer-head h2 {
+  font-size: 17px;
+  color: var(--primary);
 }
-.course-file-action svg {
-  flex-shrink: 0;
+.viewer-body {
+  overflow: auto;
+  min-height: 0;
+}
+.viewer-image {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.viewer-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.viewer-image.zoomed {
+  width: max(250%, 900px);
+  cursor: zoom-out;
+}
+.viewer-hint {
+  text-align: center;
+  padding: 6px;
 }
 
 /* ───────── الإشعارات المؤقتة ───────── */

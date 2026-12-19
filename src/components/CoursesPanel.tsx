@@ -42,7 +42,7 @@ function SubjectView({ subject, now }: { subject: Subject; now: number }) {
         كل المواد
       </a>
       <div className="subject-title">
-        <h2 id="subject-title">{subject.name}</h2>
+        <h2 id="subject-title" style={{ viewTransitionName: `subject-${subject.id}` }}>{subject.name}</h2>
         <div className="subject-meta">
           <ExamChip exam={subject.exam} now={now} />
           {files.length > 0 && <span>{plural(files.length, FILES_PLURAL)}</span>}
@@ -109,7 +109,7 @@ export function CoursesPanel({ subjectId }: { subjectId?: string }) {
           {sortByExam(SUBJECTS, now).map((s) => (
             <li key={s.id}>
               <a className="course-subject" href={`#courses/${s.id}`}>
-                <span className="course-subject-name">{s.name}</span>
+                <span className="course-subject-name" style={{ viewTransitionName: `subject-${s.id}` }}>{s.name}</span>
                 <span className="subject-meta">
                   <ExamChip exam={s.exam} now={now} />
                   <span>

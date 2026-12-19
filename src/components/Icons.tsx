@@ -58,3 +58,13 @@ export const SearchIcon = ({ size = 16, className }: P) =>
   );
 /** سهم الرجوع في الاتجاه العربي (يشير لليمين) */
 export const BackIcon = ({ size = 16, className }: P) => svg(size, className, <path d="M5 12h14M13 6l6 6-6 6" />);
+export const CalendarIcon = ({ size = 16, className }: P) =>
+  svg(
+    size,
+    className,
+    <>
+      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </>,
+  );
+export const CloseIcon = ({ size = 16, className }: P) => svg(size, className, <path d="M6 6l12 12M18 6 6 18" />);
