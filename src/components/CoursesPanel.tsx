@@ -3,7 +3,8 @@ import { SUBJECTS } from '../constants';
 import { courseFileHref, formatFileSize, shareCourseFile, type CourseFile } from '../data/courses';
 import { COURSE_FILES } from '../data/courses.generated';
 import { plural } from '../lib/arabic';
-import { ChevronDown, DownloadIcon, ExternalLinkIcon, FileDownIcon, ShareIcon } from './Icons';
+import { ChevronDown, FileDownIcon } from './Icons';
+import { FileActionRow } from './FileActionRow';
 import { useToast } from './Toasts';
 
 const FILES_PLURAL = { one: 'ملف واحد', two: 'ملفان', few: 'ملفات', many: 'ملفًا' };
@@ -21,36 +22,17 @@ function CourseFileRow({ subjectId, f }: { subjectId: string; f: CourseFile }) {
           {f.ext.toUpperCase()} · {formatFileSize(f.sizeKB)}
         </span>
       </div>
-      <div className="course-file-actions">
-        <a
-          className="course-file-action"
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`فتح ${f.name} في تبويب جديد`}
-        >
-          <ExternalLinkIcon size={14} />
-          فتح
-        </a>
-        <button
-          type="button"
-          className="course-file-action"
-          aria-label={`مشاركة ${f.name}`}
-          onClick={() => void shareCourseFile(subjectId, f, (text, kind) => toast({ text, kind: kind ?? 'info' }))}
-        >
-          <ShareIcon size={14} />
-          مشاركة
-        </button>
-        <a className="course-file-action" href={href} download={f.file} aria-label={`تحميل ${f.name}`}>
-          <DownloadIcon size={14} />
-          تحميل
-        </a>
-      </div>
+      <FileActionRow
+        href={href}
+        file={f.file}
+        name={f.name}
+        onShare={() => void shareCourseFile(subjectId, f, (text, kind) => toast({ text, kind: kind ?? 'info' }))}
+      />
     </li>
   );
 }
 
-/** تبويب «المقررات الدراسية»: قائمة ثابتة بالمواد الثمان، كل مادة بملفاتها أو بإشارة عدم اكتمالها بعد */
+/** تبويب «المواد العلمية»: قائمة ثابتة بالمواد الثمان، كل مادة بملفاتها أو بإشارة عدم اكتمالها بعد */
 export function CoursesPanel() {
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const toggle = (id: string) =>
