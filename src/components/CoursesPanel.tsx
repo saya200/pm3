@@ -6,6 +6,7 @@ import { useNow } from '../hooks/useNow';
 import { plural } from '../lib/arabic';
 import { examStatus, sortByExam } from '../lib/exam';
 import { matches } from '../lib/search';
+import { BulkActions } from './BulkActions';
 import { CourseFileRow } from './CourseFileRow';
 import { BackIcon, ChevronDown, SearchIcon } from './Icons';
 
@@ -49,6 +50,7 @@ function SubjectView({ subject, now }: { subject: Subject; now: number }) {
         </div>
       </div>
       {files.length === 0 && <p className="muted small">لا يوجد محتوى بعد لهذه المادة.</p>}
+      {files.length > 1 && <BulkActions key={subject.id} subject={subject} files={files} />}
       <FileList subjectId={subject.id} files={main} />
       {extra.length > 0 && (
         <>

@@ -6,7 +6,7 @@ export function formatFileSize(sizeKB: number): string {
   return `${(sizeKB / 1024).toFixed(1)} ميجابايت`;
 }
 
-const MIME: Record<string, string> = {
+export const MIME: Record<string, string> = {
   pdf: 'application/pdf',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   png: 'image/png',

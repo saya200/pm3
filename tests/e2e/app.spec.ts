@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { unzipSync } from 'fflate';
 
 test('لا خانات: المواد هي الصفحة، وأيقونة الجدول النهائي تعرض صورته كمعاينة', async ({ page }) => {
   const errors: string[] = [];
@@ -21,6 +23,7 @@ test('لا خانات: المواد هي الصفحة، وأيقونة الجد�
   // زر الرجوع وEsc يغلقان المعاينة ويبقى الطالب في صفحة المادة
   await page.goto('./#courses/risk');
   await page.getByRole('link', { name: 'الجدول النهائي' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'إدارة المخاطر في المشاريع' })).toBeVisible();
@@ -77,4 +80,43 @@ test('البحث يتجاهل الهمزات ويجمع النتائج حسب ا
   await expect(page.getByRole('heading', { name: 'الإدارة الإلكترونية للمشاريع' })).toBeVisible();
   await page.getByRole('searchbox').fill('zzz');
   await expect(page.getByText('لا توجد نتائج')).toBeVisible();
+});
+
+test('تنزيل الكل يعطي ملف ZIP فيه كل ملفات المادة بالترتيب', async ({ page }) => {
+  await page.goto('./#courses/cost');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /تنزيل الكل/ }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('محاسبة التكاليف.zip');
+  const entries = unzipSync(readFileSync(await download.path()));
+  const names = Object.keys(entries);
+  expect(names).toHaveLength(9);
+  expect(names[0]).toMatch(/^01 الوحدة الأولى - .*\.pptx$/);
+  const source = readFileSync('public/courses/محاسبة التكاليف/الوحدة الأولى.pptx');
+  expect(Buffer.compare(Buffer.from(entries[names[0]]!), source)).toBe(0);
+});
+
+test('مشاركة الكل: يجهّز الملفات ثم يسلّمها للمشاركة بضغطة ثانية', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared: number };
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: async (d: ShareData) => void (w.shared = d.files?.length ?? 0),
+    });
+  });
+  await page.goto('./#courses/supply');
+  await page.getByRole('button', { name: 'مشاركة الكل' }).click();
+  await page.getByRole('button', { name: 'جاهزة — اضغط للإرسال' }).click();
+  expect(await page.evaluate(() => (window as unknown as { shared: number }).shared)).toBe(11);
+});
+
+test('مشاركة الكل على جهاز لا يقبل الملفات: يشارك رابط المادة', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { url: string };
+    Object.assign(navigator, { canShare: () => false, share: async (d: ShareData) => void (w.url = d.url ?? '') });
+  });
+  await page.goto('./#courses/quality');
+  await page.getByRole('button', { name: 'مشاركة الكل' }).click();
+  expect(await page.evaluate(() => (window as unknown as { url: string }).url)).toContain('#courses/quality');
 });
