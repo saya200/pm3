@@ -7,7 +7,12 @@ import { useToast } from './Toasts';
  * ملف جدول الاختبارات النهائية — يُضبط يدويًا هنا بعد وضع الملف في public/finals/.
  * null = لم يصل الجدول بعد؛ تظهر حالة فارغة واضحة بدلًا منه.
  */
-const FINALS_FILE: { name: string; file: string; ext: string; sizeKB: number } | null = null;
+const FINALS_FILE: { name: string; file: string; ext: string; sizeKB: number } | null = {
+  name: 'جدول اختبارات نهاية الفصل الأول',
+  file: 'جدول-الاختبارات-النهائية.png',
+  ext: 'png',
+  sizeKB: 268,
+};
 
 function finalsFileHref(file: string): string {
   return `${import.meta.env.BASE_URL}finals/${encodeURIComponent(file)}`;

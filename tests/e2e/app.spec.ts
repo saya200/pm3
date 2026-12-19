@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-test('تبويب الجدول النهائي يظهر افتراضيًا بحالة فارغة واضحة', async ({ page }) => {
+test('تبويب الجدول النهائي يظهر افتراضيًا بملف الجدول الرسمي', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
 
   await expect(page.getByRole('tab', { name: 'الجدول النهائي' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText('جدول الاختبارات النهائية غير متوفر بعد')).toBeVisible();
+  const link = page.getByRole('link', { name: /فتح/ });
+  const res = await page.request.get(new URL((await link.getAttribute('href'))!, page.url()).toString());
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toBe('image/png');
 
   expect(errors).toEqual([]);
 });
