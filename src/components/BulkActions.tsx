@@ -78,7 +78,13 @@ export function BulkActions({ subject, files }: { subject: Subject; files: Cours
     <div className="bulk">
       <button type="button" className="bulk-button primary" disabled={busy} onClick={() => void downloadAll()}>
         <DownloadIcon size={16} />
-        {busy && state.for === 'zip' ? progress : `تنزيل الكل · ${total}`}
+        {busy && state.for === 'zip' ? (
+          progress
+        ) : (
+          <span className="bulk-label">
+            تنزيل الكل<small>{total}</small>
+          </span>
+        )}
       </button>
       <button type="button" className="bulk-button" disabled={busy} onClick={() => void shareAll()}>
         <ShareIcon size={16} />
